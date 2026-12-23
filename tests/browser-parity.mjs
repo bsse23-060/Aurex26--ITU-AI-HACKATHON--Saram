@@ -1,0 +1,1 @@
+import {updateMastery,review} from '../docs/engine.mjs';let p=.3,interval=1,ease=2.5;const mastery=[true,false,true,true].map(a=>p=updateMastery(p,a));const reviews=[2,1,0,3].map(r=>{[interval,ease]=review(interval,ease,r);return[interval,ease]});console.log(JSON.stringify({mastery,reviews}));

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from ..auth import create_access_token, get_current_user, hash_password, verify_password
 from ..database import get_db
+from ..config import settings
 from ..models import User, UserRole
 from ..schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 
@@ -48,7 +49,9 @@ def me(user: User = Depends(get_current_user)) -> UserOut:
 
 @router.get("/demo-accounts")
 def demo_accounts():
-    """Returns the canonical demo credentials so the RoleSwitcher can log in instantly."""
+    """Expose deliberately public fixture credentials only in local demo mode."""
+    if not settings.demo_mode:
+        raise HTTPException(status_code=404, detail="Demo accounts disabled")
 
     return {
         "accounts": [

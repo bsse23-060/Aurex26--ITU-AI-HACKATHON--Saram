@@ -34,7 +34,7 @@ FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _log.info("Booting atomcamp Smart LMS (env=%s)", settings.environment)
-    startup(seed=True, build_index=True, warm_ml=True)
+    startup(seed=settings.demo_mode, build_index=True, warm_ml=True)
     yield
 
 
@@ -53,8 +53,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-  if FRONTEND_DIST.exists():
-    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+if FRONTEND_DIST.is_dir():
+    if (FRONTEND_DIST / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
     app.mount("/static", StaticFiles(directory=FRONTEND_DIST), name="frontend")
 
 
@@ -64,7 +65,7 @@ def root():
 
     index_file = FRONTEND_DIST / "index.html"
     if index_file.exists():
-  return index_file.read_text(encoding="utf-8")
+        return index_file.read_text(encoding="utf-8")
 
     return """<!DOCTYPE html>
 <html lang="en">
@@ -91,18 +92,6 @@ def root():
 </body>
 </html>"""
 
-@app.get("/{full_path:path}", response_class=HTMLResponse)
-def spa_fallback(full_path: str):
-    if full_path.startswith("api/") or full_path in {"docs", "redoc", "openapi.json"}:
-        return HTMLResponse(status_code=404, content="Not found")
-
-    index_file = FRONTEND_DIST / "index.html"
-    if index_file.exists():
-        return index_file.read_text(encoding="utf-8")
-
-    return HTMLResponse(status_code=404, content="Frontend build not found")
-
-
 @app.get("/api/health")
 def health():
     return {
@@ -124,3 +113,15 @@ app.include_router(gct_router.router)
 app.include_router(tutor_router.router)
 app.include_router(instructor_router.router)
 app.include_router(admin_courses_router.router)
+
+
+@app.get("/{full_path:path}", response_class=HTMLResponse)
+def spa_fallback(full_path: str):
+    if full_path == "api" or full_path.startswith("api/") or full_path in {"docs", "redoc", "openapi.json"}:
+        return HTMLResponse(status_code=404, content="Not found")
+
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.exists():
+        return index_file.read_text(encoding="utf-8")
+
+    return HTMLResponse(status_code=404, content="Frontend build not found")

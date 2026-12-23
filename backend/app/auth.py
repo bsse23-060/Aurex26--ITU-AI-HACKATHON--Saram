@@ -46,7 +46,7 @@ def decode_token(token: str) -> dict:
     except JWTError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid token: {exc}",
+            detail="Invalid token",
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
@@ -62,7 +62,10 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     data = decode_token(token)
-    user_id = int(data.get("sub", 0))
+    try:
+        user_id = int(data.get("sub", 0))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Invalid token subject")
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
