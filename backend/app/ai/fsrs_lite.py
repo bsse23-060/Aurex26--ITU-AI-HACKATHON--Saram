@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 
+MAX_INTERVAL_DAYS = 3650.0  # Keep review scheduling within a finite ten-year horizon.
+
 @dataclass
 class ReviewResult:
     interval_days: float
@@ -61,6 +63,7 @@ def schedule_next(
         interval = max(2.0, interval * ease * 1.3)
         ease = min(3.0, ease + 0.05)
 
+    interval = min(MAX_INTERVAL_DAYS, interval)
     due_at = now + timedelta(days=interval)
     return ReviewResult(interval_days=interval, ease=ease, due_at=due_at)
 

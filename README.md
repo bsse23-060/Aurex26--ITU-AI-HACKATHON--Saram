@@ -25,3 +25,9 @@ Review backend environment variables in app/config.py. Development generates a t
 
 ## Verification
 From the repository root, run `python -m unittest discover -s tests` with Python and Node.js installed. The browser algorithms are compared against their Python implementations. For the frontend, use `npm run build` from frontend. Full backend AI inference requires the configured providers and is not part of the hosted demo.
+
+### Quality note (December 2026)
+
+Repeated review ratings are capped at a 3,650-day horizon in the Python and browser scheduler, preventing unrealistic interval growth and date overflow. Automated checks cover the cap and Forgot reset. This is a heuristic learning model, not validated learner assessment; a future extension could calibrate against a consented anonymized dataset.
+
+Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.

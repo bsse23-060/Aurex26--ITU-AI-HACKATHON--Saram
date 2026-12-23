@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.ai.knowledge_tracing import update_mastery, initial_mastery
-from app.ai.fsrs_lite import schedule_next
+from app.ai.fsrs_lite import schedule_next, MAX_INTERVAL_DAYS
 
 class CoreQuality(unittest.TestCase):
     def test_all_python_parses(self):
@@ -20,6 +20,17 @@ class CoreQuality(unittest.TestCase):
         source = (ROOT / "backend/app/main.py").read_text()
         self.assertGreater(source.index('@app.get("/{full_path:path}"'), source.rindex("app.include_router"))
         self.assertLess(source.index('@app.get("/api/health")'), source.index('@app.get("/{full_path:path}"'))
+
+    def test_review_horizon_is_bounded_and_forgot_resets(self):
+        interval, ease = 1.0, 2.5
+        now = datetime(2026, 1, 1)
+        for _ in range(100):
+            result = schedule_next(interval, ease, 3, now)
+            interval, ease = result.interval_days, result.ease
+            self.assertLessEqual(interval, MAX_INTERVAL_DAYS)
+        self.assertEqual(interval, MAX_INTERVAL_DAYS)
+        self.assertEqual((result.due_at - now).days, MAX_INTERVAL_DAYS)
+        self.assertEqual(schedule_next(interval, ease, 0, now).interval_days, 0.5)
 
     def test_browser_math_parity(self):
         # Real backend formula vs JavaScript port on defined answer/review sequences.
