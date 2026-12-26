@@ -31,3 +31,5 @@ From the repository root, run `python -m unittest discover -s tests` with Python
 Repeated review ratings are capped at a 3,650-day horizon in the Python and browser scheduler, preventing unrealistic interval growth and date overflow. Automated checks cover the cap and Forgot reset. This is a heuristic learning model, not validated learner assessment; a future extension could calibrate against a consented anonymized dataset.
 
 Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.
+
+The browser mastery experiment supports replaying up to 100 C/I observations from the initial mastery estimate, with correctness totals and the last 12 observations. A malformed sequence is rejected without replacing the current session. This is synthetic decision-support and does not persist student records or imply validated mastery. Test it with `node --test tests/engine.test.mjs` and the browser smoke test.
