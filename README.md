@@ -33,3 +33,7 @@ Repeated review ratings are capped at a 3,650-day horizon in the Python and brow
 Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.
 
 The browser mastery experiment supports replaying up to 100 C/I observations from the initial mastery estimate, with correctness totals and the last 12 observations. A malformed sequence is rejected without replacing the current session. This is synthetic decision-support and does not persist student records or imply validated mastery. Test it with `node --test tests/engine.test.mjs` and the browser smoke test.
+
+### Native authentication boundary
+
+The native backend rejects passwords longer than bcrypt's 72 UTF-8-byte input limit before hashing or authentication, and the frontend exposes that limit. Existing accounts originally created with an overlength password should be reset by the administrator before real use; no migration or reset is performed automatically. Run `python tests/auth_api_smoke.py` after installing the backend dependencies for an isolated SQLite API smoke test (no model loading or providers); normal quality tests cover the byte-length boundary without backend dependencies.
