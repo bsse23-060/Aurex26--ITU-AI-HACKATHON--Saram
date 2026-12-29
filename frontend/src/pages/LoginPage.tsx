@@ -86,6 +86,12 @@ export function LoginPage() {
     e.preventDefault();
     setError(null);
 
+    // bcrypt works on UTF-8 bytes, not JavaScript character count.
+    if (new TextEncoder().encode(password).length > 72) {
+      setError("Password must be at most 72 UTF-8 bytes. If your existing password exceeds this limit, contact your administrator to reset it.");
+      return;
+    }
+
     if (mode === "signup") {
       if (fullName.trim().length < 2) {
         setError("Please enter your full name.");
@@ -276,7 +282,7 @@ export function LoginPage() {
                 className="input"
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 minLength={4}
-                placeholder={mode === "signup" ? "At least 4 characters" : ""}
+                placeholder={mode === "signup" ? "4 characters minimum, 72 bytes maximum" : ""}
                 required
               />
             </Field>

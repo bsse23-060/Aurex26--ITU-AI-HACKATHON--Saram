@@ -9,6 +9,7 @@ from ..auth import create_access_token, get_current_user, hash_password, verify_
 from ..database import get_db
 from ..config import settings
 from ..models import User, UserRole
+from ..password_policy import password_bytes, PASSWORD_LIMIT_MESSAGE
 from ..schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -16,6 +17,10 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/register", response_model=TokenResponse)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    try:
+        password_bytes(payload.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=PASSWORD_LIMIT_MESSAGE) from exc
     existing = db.query(User).filter(User.email == payload.email).one_or_none()
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already in use")
@@ -35,6 +40,10 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenRe
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    try:
+        password_bytes(payload.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=PASSWORD_LIMIT_MESSAGE) from exc
     user = db.query(User).filter(User.email == payload.email).one_or_none()
     if not user or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
